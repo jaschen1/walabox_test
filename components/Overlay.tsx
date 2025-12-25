@@ -1,17 +1,20 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { TreeState } from '../types';
 import { GiftLinkGenerator } from './GiftLinkGenerator'; 
 
 interface OverlayProps {
   onUpload: (files: FileList) => void;
   onGenerate: () => void;
   children?: React.ReactNode; 
+  // [新增] 接收礼赠模式状态
+  isGiftMode?: boolean;
 }
 
 export const Overlay: React.FC<OverlayProps> = ({ 
   onUpload, 
   onGenerate, 
-  children 
+  children,
+  // [新增] 默认为 false
+  isGiftMode = false
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null); 
@@ -81,7 +84,22 @@ export const Overlay: React.FC<OverlayProps> = ({
       {/* --- 全局 UI 容器 --- */}
       <div className="absolute inset-0 pointer-events-none z-30 overflow-hidden font-serif">
         
-        {/* --- 右上角：音乐控制区 --- */}
+        {/* --- 左上角：版权信息 (仅在非礼赠模式下显示) --- */}
+        {!isGiftMode && (
+            <a
+                href="https://xhslink.com/m/8LvIn9fFLUB"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute top-6 left-6 md:top-8 md:left-8 pointer-events-auto z-50 px-4 py-2 rounded-full text-[#FFD700] font-bold text-[9px] md:text-[10px] tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center group"
+                style={{ ...liquidGlassStyle }}
+            >
+                <span className="opacity-80 group-hover:opacity-100 transition-opacity">
+                    Presented by 小红书 @文弱李工
+                </span>
+            </a>
+        )}
+
+        {/* --- 右上角：音乐控制区 (始终保留) --- */}
         <div className="absolute top-6 right-6 md:top-8 md:right-8 pointer-events-auto z-50">
             <button
                 onClick={toggleMusic}
@@ -102,43 +120,48 @@ export const Overlay: React.FC<OverlayProps> = ({
             paddingBottom: 'env(safe-area-inset-bottom)' 
           }}
         >
-          {/* 位置 1: 上传按钮 */}
-          <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" multiple className="hidden" />
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="group relative w-full py-2.5 text-[#FFD700] font-bold text-[10px] md:text-xs tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex justify-center items-center gap-2"
-            // [修改点] 移除底部圆角，改为顶部圆角，因为下面紧贴着另一个按钮
-            style={{ ...liquidGlassStyle, borderRadius: '12px 12px 4px 4px' }}
-          >
-            <span className="relative z-10 drop-shadow-md whitespace-nowrap">
-                {isSubmitted ? `✨ ${fileCount}张` : "📷 上传预览"}
-            </span>
-            <div className="absolute inset-0 rounded-[12px] opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-              style={{ background: 'linear-gradient(45deg, transparent, rgba(255,255,255,0.15), transparent)' }}
-            />
-          </button>
+          {/* 位置 1: 上传按钮 (仅在非礼赠模式下显示) */}
+          {!isGiftMode && (
+              <>
+                  <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" multiple className="hidden" />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="group relative w-full py-2.5 text-[#FFD700] font-bold text-[10px] md:text-xs tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex justify-center items-center gap-2"
+                    // [修改点] 移除底部圆角，改为顶部圆角，因为下面紧贴着另一个按钮
+                    style={{ ...liquidGlassStyle, borderRadius: '12px 12px 4px 4px' }}
+                  >
+                    <span className="relative z-10 drop-shadow-md whitespace-nowrap">
+                        {isSubmitted ? `✨ ${fileCount}张` : "📷 上传预览"}
+                    </span>
+                    <div className="absolute inset-0 rounded-[12px] opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                      style={{ background: 'linear-gradient(45deg, transparent, rgba(255,255,255,0.15), transparent)' }}
+                    />
+                  </button>
 
-          {/* 位置 2: 分享礼赠按钮 */}
-          <button
-            onClick={() => setShowGiftGenerator(true)}
-            className="group relative w-full py-2.5 text-[#FFD700] font-bold text-[10px] md:text-xs tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex justify-center items-center gap-2"
-            // [修改点] 中间按钮，圆角微调以适应紧密布局
-            style={{ ...liquidGlassStyle, borderRadius: '4px' }}
-          >
-            <span className="relative z-10 drop-shadow-md whitespace-nowrap">🎁 分享礼赠</span>
-            <div className="absolute inset-0 rounded-[4px] opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-              style={{ background: 'linear-gradient(45deg, transparent, rgba(255,255,255,0.15), transparent)' }}
-            />
-          </button>
+                  {/* 位置 2: 分享礼赠按钮 (仅在非礼赠模式下显示) */}
+                  <button
+                    onClick={() => setShowGiftGenerator(true)}
+                    className="group relative w-full py-2.5 text-[#FFD700] font-bold text-[10px] md:text-xs tracking-widest uppercase transition-all duration-300 hover:scale-105 active:scale-95 flex justify-center items-center gap-2"
+                    // [修改点] 中间按钮，圆角微调以适应紧密布局
+                    style={{ ...liquidGlassStyle, borderRadius: '4px' }}
+                  >
+                    <span className="relative z-10 drop-shadow-md whitespace-nowrap">🎁 分享礼赠</span>
+                    <div className="absolute inset-0 rounded-[4px] opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                      style={{ background: 'linear-gradient(45deg, transparent, rgba(255,255,255,0.15), transparent)' }}
+                    />
+                  </button>
+              </>
+          )}
 
-          {/* 位置 3: 手势取景框 */}
+          {/* 位置 3: 手势取景框 (始终显示) */}
           <div 
             className="w-full aspect-[4/3] overflow-hidden shadow-2xl relative"
             style={{ 
               ...liquidGlassStyle, 
-              // [修改点] 底部圆角，顶部直角(或小圆角)，并确保边框与上方按钮一致
-              borderRadius: '4px 4px 16px 16px', 
-              // 移除之前可能导致错位的额外边框定义，直接复用 liquidGlassStyle 的 border
+              // [修改点] 根据礼赠模式动态调整圆角。
+              // 如果是礼赠模式(isGiftMode=true)，则四个角都是圆角(16px)。
+              // 如果不是(有上方按钮)，则只有下方圆角。
+              borderRadius: isGiftMode ? '16px' : '4px 4px 16px 16px', 
             }}
           >
             {children}
@@ -195,7 +218,7 @@ export const Overlay: React.FC<OverlayProps> = ({
         </div>
       </div>
 
-      {/* --- 3. 全屏礼赠生成器弹窗 --- */}
+      {/* --- 3. 全屏礼赠生成器弹窗 (仅在非礼赠模式下可能被触发) --- */}
       {showGiftGenerator && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
           <div className="absolute inset-0 bg-black/80 backdrop-blur-2xl transition-opacity duration-700" onClick={() => setShowGiftGenerator(false)} />
